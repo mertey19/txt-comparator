@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TXT Comparator</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">TXT</div>
+          <div class="brand-copy">
+            <h1>TXT Comparator</h1>
+            <span id="statusText">Waiting for comparison</span>
+          </div>
+        </div>
+
+        <div class="toolbar" aria-label="Comparison tools">
+          <button class="tool-button" id="swapFiles" type="button" disabled title="Swap left and right files">
+            <span aria-hidden="true">&#8644;</span>
+            Swap
+          </button>
+          <button class="icon-button" id="prevDiff" type="button" disabled title="Previous difference" aria-label="Previous difference">
+            &uarr;
+          </button>
+          <button class="icon-button" id="nextDiff" type="button" disabled title="Next difference" aria-label="Next difference">
+            &darr;
+          </button>
+          <label class="toggle" title="Show spaces, tabs, and line ending markers">
+            <input id="showWhitespace" type="checkbox" checked />
+            <span>Show whitespace</span>
+          </label>
+          <label class="toggle" title="Hide matching lines">
+            <input id="onlyDiffs" type="checkbox" />
+            <span>Differences only</span>
+          </label>
+          <button class="tool-button quiet" id="clearAll" type="button">
+            Clear
+          </button>
+        </div>
+      </header>
+
+      <section class="file-strip" aria-label="File selection">
+        <article class="file-panel drop-zone" data-side="left">
+          <div class="file-panel-top">
+            <span class="side-pill">Left file</span>
+            <div class="file-actions">
+              <button class="small-button" id="leftFolder" type="button" disabled title="Show in folder">
+                Folder
+              </button>
+              <button class="primary-button" id="leftPick" type="button">Choose file</button>
+            </div>
+          </div>
+          <strong class="file-name" id="leftName">No file selected</strong>
+          <span class="file-path" id="leftPath">-</span>
+          <div class="file-meta" id="leftMeta"></div>
+        </article>
+
+        <article class="file-panel drop-zone" data-side="right">
+          <div class="file-panel-top">
+            <span class="side-pill">Right file</span>
+            <div class="file-actions">
+              <button class="small-button" id="rightFolder" type="button" disabled title="Show in folder">
+                Folder
+              </button>
+              <button class="primary-button" id="rightPick" type="button">Choose file</button>
+            </div>
+          </div>
+          <strong class="file-name" id="rightName">No file selected</strong>
+          <span class="file-path" id="rightPath">-</span>
+          <div class="file-meta" id="rightMeta"></div>
+        </article>
+      </section>
+
+      <section class="summary-bar" id="summaryBar" aria-label="Comparison summary">
+        <span class="summary-state muted">Select two files to compare</span>
+      </section>
+
+      <main class="diff-shell" aria-label="Difference view">
+        <div class="diff-header">
+          <div class="line-heading">#</div>
+          <div class="file-heading" id="leftHeading">Left</div>
+          <div class="line-heading">#</div>
+          <div class="file-heading" id="rightHeading">Right</div>
+        </div>
+        <div class="diff-body" id="diffBody">
+          <div class="empty-state">Waiting for comparison</div>
+        </div>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

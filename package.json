@@ -1,0 +1,48 @@
+{
+  "name": "txt-compare-desktop",
+  "version": "1.0.0",
+  "description": "A WinMerge-style desktop app that compares two TXT files, including whitespace.",
+  "main": "src/main.js",
+  "scripts": {
+    "icon": "node scripts/generate-icon.js",
+    "start": "electron .",
+    "check": "node scripts/smoke-test.js",
+    "dist": "node scripts/build.js --win dir",
+    "dist:portable": "node scripts/build.js --win portable"
+  },
+  "keywords": [
+    "txt",
+    "diff",
+    "compare",
+    "electron"
+  ],
+  "author": "",
+  "license": "MIT",
+  "build": {
+    "appId": "com.local.txtcompare",
+    "productName": "TXT Comparator",
+    "files": [
+      "src/**/*",
+      "build/**/*",
+      "package.json"
+    ],
+    "afterPack": "scripts/apply-icon.js",
+    "icon": "build/icon.ico",
+    "nsis": {
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    }
+  },
+  "dependencies": {
+    "diff": "^9.0.0"
+  },
+  "devDependencies": {
+    "electron": "^39.2.5",
+    "electron-builder": "^26.0.12",
+    "rcedit": "^5.0.2"
+  }
+}
