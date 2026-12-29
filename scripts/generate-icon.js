@@ -18,7 +18,7 @@ function mix(a, b, amount) {
   return Math.round(a + (b - a) * amount);
 }
 
-function setPixel(data, width, x, y, color) {
+function setPixel(pixels, width, x, y, color) {
   if (x < 0 || y < 0 || x >= width || y >= width) {
     return;
   }
@@ -27,13 +27,13 @@ function setPixel(data, width, x, y, color) {
   const alpha = color.a / 255;
   const inverse = 1 - alpha;
 
-  data[index] = Math.round(color.r * alpha + data[index] * inverse);
-  data[index + 1] = Math.round(color.g * alpha + data[index + 1] * inverse);
-  data[index + 2] = Math.round(color.b * alpha + data[index + 2] * inverse);
-  data[index + 3] = Math.min(255, Math.round(color.a + data[index + 3] * inverse));
+  pixels[index] = Math.round(color.r * alpha + pixels[index] * inverse);
+  pixels[index + 1] = Math.round(color.g * alpha + pixels[index + 1] * inverse);
+  pixels[index + 2] = Math.round(color.b * alpha + pixels[index + 2] * inverse);
+  pixels[index + 3] = Math.min(255, Math.round(color.a + pixels[index + 3] * inverse));
 }
 
-function fillRect(data, size, x, y, width, height, color) {
+function fillRect(pixels, size, x, y, width, height, color) {
   const startX = Math.max(0, Math.floor(x));
   const startY = Math.max(0, Math.floor(y));
   const endX = Math.min(size, Math.ceil(x + width));
@@ -41,12 +41,12 @@ function fillRect(data, size, x, y, width, height, color) {
 
   for (let py = startY; py < endY; py += 1) {
     for (let px = startX; px < endX; px += 1) {
-      setPixel(data, size, px, py, color);
+      setPixel(pixels, size, px, py, color);
     }
   }
 }
 
-function fillRoundedRect(data, size, x, y, width, height, radius, color) {
+function fillRoundedRect(pixels, size, x, y, width, height, radius, color) {
   const startX = Math.max(0, Math.floor(x));
   const startY = Math.max(0, Math.floor(y));
   const endX = Math.min(size, Math.ceil(x + width));
@@ -62,50 +62,50 @@ function fillRoundedRect(data, size, x, y, width, height, radius, color) {
       const dy = Math.max(y + radius - cy, 0, cy - (bottom - radius));
 
       if (dx * dx + dy * dy <= radius * radius) {
-        setPixel(data, size, px, py, color);
+        setPixel(pixels, size, px, py, color);
       }
     }
   }
 }
 
-function drawLine(data, size, x1, y1, x2, y2, thickness, color) {
+function drawLine(pixels, size, x1, y1, x2, y2, thickness, color) {
   const steps = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)) * 2;
 
   for (let step = 0; step <= steps; step += 1) {
     const amount = steps === 0 ? 0 : step / steps;
     const x = x1 + (x2 - x1) * amount;
     const y = y1 + (y2 - y1) * amount;
-    fillRoundedRect(data, size, x - thickness / 2, y - thickness / 2, thickness, thickness, thickness / 2, color);
+    fillRoundedRect(pixels, size, x - thickness / 2, y - thickness / 2, thickness, thickness, thickness / 2, color);
   }
 }
 
-function drawDocument(data, size, x, y, width, height, accent, diffColor) {
+function drawDocument(pixels, size, x, y, width, height, accent, diffColor) {
   const radius = size * 0.035;
-  fillRoundedRect(data, size, x + size * 0.015, y + size * 0.02, width, height, radius, {
+  fillRoundedRect(pixels, size, x + size * 0.015, y + size * 0.02, width, height, radius, {
     r: 0,
     g: 0,
     b: 0,
     a: 45
   });
-  fillRoundedRect(data, size, x, y, width, height, radius, {
+  fillRoundedRect(pixels, size, x, y, width, height, radius, {
     r: 248,
     g: 250,
     b: 252,
     a: 255
   });
-  fillRect(data, size, x + width * 0.12, y + height * 0.13, width * 0.76, height * 0.07, accent);
+  fillRect(pixels, size, x + width * 0.12, y + height * 0.13, width * 0.76, height * 0.07, accent);
 
   const lineColor = { r: 143, g: 156, b: 174, a: 230 };
-  fillRoundedRect(data, size, x + width * 0.13, y + height * 0.31, width * 0.72, height * 0.045, size * 0.012, lineColor);
-  fillRoundedRect(data, size, x + width * 0.13, y + height * 0.45, width * 0.58, height * 0.045, size * 0.012, lineColor);
-  fillRoundedRect(data, size, x + width * 0.13, y + height * 0.59, width * 0.68, height * 0.045, size * 0.012, lineColor);
-  fillRoundedRect(data, size, x + width * 0.13, y + height * 0.74, width * 0.46, height * 0.07, size * 0.012, diffColor);
+  fillRoundedRect(pixels, size, x + width * 0.13, y + height * 0.31, width * 0.72, height * 0.045, size * 0.012, lineColor);
+  fillRoundedRect(pixels, size, x + width * 0.13, y + height * 0.45, width * 0.58, height * 0.045, size * 0.012, lineColor);
+  fillRoundedRect(pixels, size, x + width * 0.13, y + height * 0.59, width * 0.68, height * 0.045, size * 0.012, lineColor);
+  fillRoundedRect(pixels, size, x + width * 0.13, y + height * 0.74, width * 0.46, height * 0.07, size * 0.012, diffColor);
 }
 
 function renderIcon(size) {
   const scale = size < 128 ? 4 : 2;
   const canvasSize = size * scale;
-  const data = Buffer.alloc(canvasSize * canvasSize * 4);
+  const pixels = Buffer.alloc(canvasSize * canvasSize * 4);
   const navy = hexToRgb('#172033');
   const blue = hexToRgb('#2357c6');
 
@@ -113,10 +113,10 @@ function renderIcon(size) {
     for (let x = 0; x < canvasSize; x += 1) {
       const amount = (x + y) / (canvasSize * 2);
       const index = (y * canvasSize + x) * 4;
-      data[index] = mix(navy.r, blue.r, amount);
-      data[index + 1] = mix(navy.g, blue.g, amount);
-      data[index + 2] = mix(navy.b, blue.b, amount);
-      data[index + 3] = 0;
+      pixels[index] = mix(navy.r, blue.r, amount);
+      pixels[index + 1] = mix(navy.g, blue.g, amount);
+      pixels[index + 2] = mix(navy.b, blue.b, amount);
+      pixels[index + 3] = 0;
     }
   }
 
@@ -134,7 +134,7 @@ function renderIcon(size) {
     }
   }
 
-  data.fill(0);
+  pixels.fill(0);
   const bg = Buffer.alloc(canvasSize * canvasSize * 4);
 
   for (let y = 0; y < canvasSize; y += 1) {
@@ -148,7 +148,7 @@ function renderIcon(size) {
     }
   }
 
-  fillRoundedRect(data, canvasSize, canvasSize * 0.06, canvasSize * 0.06, canvasSize * 0.88, canvasSize * 0.88, canvasSize * 0.18, {
+  fillRoundedRect(pixels, canvasSize, canvasSize * 0.06, canvasSize * 0.06, canvasSize * 0.88, canvasSize * 0.88, canvasSize * 0.18, {
     r: 13,
     g: 19,
     b: 31,
@@ -158,17 +158,17 @@ function renderIcon(size) {
   for (let y = 0; y < canvasSize; y += 1) {
     for (let x = 0; x < canvasSize; x += 1) {
       const index = (y * canvasSize + x) * 4;
-      if (data[index + 3] > 0) {
+      if (pixels[index + 3] > 0) {
         const amount = (x + y) / (canvasSize * 2);
-        data[index] = mix(23, 35, amount);
-        data[index + 1] = mix(32, 87, amount);
-        data[index + 2] = mix(51, 198, amount);
+        pixels[index] = mix(23, 35, amount);
+        pixels[index + 1] = mix(32, 87, amount);
+        pixels[index + 2] = mix(51, 198, amount);
       }
     }
   }
 
   drawDocument(
-    data,
+    pixels,
     canvasSize,
     canvasSize * 0.18,
     canvasSize * 0.2,
@@ -178,7 +178,7 @@ function renderIcon(size) {
     { r: 255, g: 195, b: 96, a: 255 }
   );
   drawDocument(
-    data,
+    pixels,
     canvasSize,
     canvasSize * 0.54,
     canvasSize * 0.2,
@@ -189,7 +189,7 @@ function renderIcon(size) {
   );
 
   drawLine(
-    data,
+    pixels,
     canvasSize,
     canvasSize * 0.5,
     canvasSize * 0.24,
@@ -199,7 +199,7 @@ function renderIcon(size) {
     { r: 255, g: 255, b: 255, a: 190 }
   );
 
-  return scale === 1 ? data : downsample(data, canvasSize, size, scale);
+  return scale === 1 ? pixels : downsample(pixels, canvasSize, size, scale);
 }
 
 function downsample(source, sourceSize, targetSize, scale) {
@@ -254,13 +254,13 @@ function crc32(buffer) {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
-function chunk(type, data) {
+function chunk(type, payload) {
   const typeBuffer = Buffer.from(type);
-  const output = Buffer.alloc(12 + data.length);
-  output.writeUInt32BE(data.length, 0);
+  const output = Buffer.alloc(12 + payload.length);
+  output.writeUInt32BE(payload.length, 0);
   typeBuffer.copy(output, 4);
-  data.copy(output, 8);
-  output.writeUInt32BE(crc32(Buffer.concat([typeBuffer, data])), 8 + data.length);
+  payload.copy(output, 8);
+  output.writeUInt32BE(crc32(Buffer.concat([typeBuffer, payload])), 8 + payload.length);
   return output;
 }
 
